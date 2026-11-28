@@ -40,8 +40,8 @@ jobs:
           path: screenshot.png
           if-no-files-found: ignore
 
-      # 5. Canlı SSH / VNC bağlantısı açma (SSH anahtarı olmadan bağlanmak için false yapıldı)
-      - name: Open live tmate SSH/VNC tunnel
-        uses: mxschmitt/action-tmate@v3
+      # 5. Güncel Canlı SSH / VNC Tüneli (upterm)
+      - name: Open live upterm SSH tunnel
+        uses: owenthereal/action-upterm@v1
         with:
           limit-access-to-actor: false
