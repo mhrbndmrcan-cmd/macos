@@ -20,10 +20,13 @@ jobs:
           sleep 1
           cat app.log
 
-      # 2. Kullanıcı şifresi belirleme ve macOS SSH + VNC servislerini aktif etme
+      # 2. SSH Anahtarı ekleme ve macOS SSH + VNC servislerini aktif etme
       - name: Enable macOS SSH and VNC
         run: |
-          sudo dscl . -passwd /Users/runner 123456
+          mkdir -p ~/.ssh
+          echo "BURAYA_SSH_ANAHTARINI_YAPISTIR" >> ~/.ssh/authorized_keys
+          chmod 700 ~/.ssh
+          chmod 600 ~/.ssh/authorized_keys
           sudo systemsetup -setremotelogin on
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw 123456 -restart -agent -privs -all
 
