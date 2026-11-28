@@ -12,7 +12,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1. Arka planda screen oturumu başlatma
       - name: Start background screen session
         run: |
           screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 600"
@@ -20,17 +19,15 @@ jobs:
           sleep 1
           cat app.log
 
-      # 2. SSH Anahtarı ekleme ve macOS SSH + VNC servislerini aktif etme
       - name: Enable macOS SSH and VNC
         run: |
           mkdir -p ~/.ssh
-          echo "BURAYA_SSH_ANAHTARINI_YAPISTIR" >> ~/.ssh/authorized_keys
+          echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO74FgeEUDXL6PlR/K7NGh5shqRgq6OOn25C9uRAT7H6 github-actions" > ~/.ssh/authorized_keys
           chmod 700 ~/.ssh
           chmod 600 ~/.ssh/authorized_keys
           sudo systemsetup -setremotelogin on
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw 123456 -restart -agent -privs -all
 
-      # 3. Cloudflare Tüneli kurma ve canlı bağlantı adresi üretme
       - name: Start Cloudflare SSH Tunnel
         run: |
           brew install cloudflared
