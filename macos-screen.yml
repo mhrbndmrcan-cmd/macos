@@ -1,7 +1,28 @@
+name: Dogrudan ngrok macOS VNC
+on: [workflow_dispatch]
+
 jobs:
-  macos-debug:
+  macos-vnc:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Debugging with tmate
-        uses: mxschmitt/action-tmate@v3
+      - name: ngrok Kurulumu ve Token Ayari
+        run: |
+          brew install ngrok
+          ngrok config add-authtoken 38UJJvFiVBOCTRORg901Afo8nY8_PWWB7Z8AkD5L95NW9PuM
+
+      - name: macOS Ekran Paylasimini Ac (Windows Uyumlu)
+        run: |
+          sudo dscl . -passwd /Users/runner 123456
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent -menu
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -configure -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw 123456
+
+      - name: ngrok Baslat ve Adresi Goster
+        run: |
+          ngrok tcp 5900 --log=stdout > ngrok.log &
+          sleep 5
+          echo "=========================================="
+          echo "VNC BAGLANTI ADRESINIZ:"
+          curl -s http://127.0.0 | grep -o 'tcp://[^"]*'
+          echo "Kullanici Adi: runner | Sifre: 123456"
+          echo "=========================================="
+          sleep 7200
