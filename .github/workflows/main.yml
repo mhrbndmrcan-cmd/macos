@@ -11,7 +11,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1. Arka planda screen oturumu başlatma (|| true ile exit code 1 engellendi)
+      # 1. Arka planda screen oturumu başlatma
       - name: Start background process with screen CLI
         run: |
           screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 60"
@@ -40,8 +40,8 @@ jobs:
           path: screenshot.png
           if-no-files-found: ignore
 
-      # 5. Canlı SSH / VNC bağlantısı açma
+      # 5. Canlı SSH / VNC bağlantısı açma (SSH anahtarı olmadan bağlanmak için false yapıldı)
       - name: Open live tmate SSH/VNC tunnel
         uses: mxschmitt/action-tmate@v3
         with:
-          limit-access-to-actor: true
+          limit-access-to-actor: false
