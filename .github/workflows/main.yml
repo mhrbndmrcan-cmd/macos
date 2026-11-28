@@ -6,7 +6,7 @@ on:
 jobs:
   macos-screen-job:
     runs-on: macos-latest
-    timeout-minutes: 30 # Dakikaların boşuna tükenmemesi için güvenlik sınırı
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -15,29 +15,20 @@ jobs:
       # 1. Arka planda screen oturumu başlatma
       - name: Start background screen session
         run: |
-          screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 300"
+          screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 600"
           screen -ls || true
           sleep 1
           cat app.log
 
-      # 2. Örnek arayüz uygulaması açma ve ekran görüntüsü alma
-      - name: Launch GUI app and capture screenshot
+      # 2. macOS SSH ve VNC (Ekran Paylaşımı) servislerini aktif etme
+      - name: Enable macOS SSH and VNC
         run: |
-          open -a Calculator
-          sleep 3
-          screencapture -x screenshot.png || echo "Ekran goruntusu izni kisitli, adim atlandi."
+          sudo systemsetup -setremotelogin on
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw 123456 -restart -agent -privs -all
 
-      # 3. Alınan ekran görüntüsünü kaydetme
-      - name: Upload screenshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-screen-outputs
-          path: screenshot.png
-          if-no-files-found: ignore
-
-      # 4. Canlı SSH / VNC Tüneli (upterm)
-      - name: Open live upterm SSH tunnel
-        uses: owenthereal/action-upterm@v1
-        with:
-          limit-access-to-actor: true
+      # 3. Cloudflare Tüneli kurma ve canlı bağlantı adresi üretme
+      - name: Start Cloudflare SSH Tunnel
+        run: |
+          brew install cloudflared
+          echo "=== BAGLANTI ADRESI ASAGIDA CIKACAK ==="
+          cloudflared tunnel --url ssh://localhost:22
