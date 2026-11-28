@@ -6,32 +6,28 @@ on:
 jobs:
   macos-screen-job:
     runs-on: macos-latest
+    timeout-minutes: 30 # Dakikaların boşuna tükenmemesi için güvenlik sınırı
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       # 1. Arka planda screen oturumu başlatma
-      - name: Start background process with screen CLI
+      - name: Start background screen session
         run: |
-          screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 60"
+          screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 300"
           screen -ls || true
           sleep 1
           cat app.log
 
-      # 2. Örnek arayüz uygulaması açma
-      - name: Launch sample GUI app
+      # 2. Örnek arayüz uygulaması açma ve ekran görüntüsü alma
+      - name: Launch GUI app and capture screenshot
         run: |
           open -a Calculator
           sleep 3
-
-      # 3. Güvenli ekran görüntüsü alma
-      - name: Capture screenshot safely
-        if: always()
-        run: |
           screencapture -x screenshot.png || echo "Ekran goruntusu izni kisitli, adim atlandi."
 
-      # 4. Varsa alınan ekran görüntüsünü kaydetme
+      # 3. Alınan ekran görüntüsünü kaydetme
       - name: Upload screenshot
         if: always()
         uses: actions/upload-artifact@v4
@@ -40,8 +36,8 @@ jobs:
           path: screenshot.png
           if-no-files-found: ignore
 
-      # 5. Güncel Canlı SSH / VNC Tüneli (upterm)
+      # 4. Canlı SSH / VNC Tüneli (upterm)
       - name: Open live upterm SSH tunnel
         uses: owenthereal/action-upterm@v1
         with:
-          limit-access-to-actor: false
+          limit-access-to-actor: true
