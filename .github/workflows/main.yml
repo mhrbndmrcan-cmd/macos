@@ -1,35 +1,9 @@
-name: macOS Screen Operations
-
-on:
-  workflow_dispatch:
-
+name: CI
+on: [push]
 jobs:
-  macos-screen-job:
+  build:
     runs-on: macos-latest
-    timeout-minutes: 30
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Start background screen session
-        run: |
-          screen -dmS app-session bash -c "echo 'Arka plan servisi basladi' > app.log 2>&1 && sleep 600"
-          screen -ls || true
-          sleep 1
-          cat app.log
-
-      - name: Enable macOS SSH and VNC
-        run: |
-          mkdir -p ~/.ssh
-          echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO74FgeEUDXL6PlR/K7NGh5shqRgq6OOn25C9uRAT7H6 github-actions" > ~/.ssh/authorized_keys
-          chmod 700 ~/.ssh
-          chmod 600 ~/.ssh/authorized_keys
-          sudo systemsetup -setremotelogin on
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw 123456 -restart -agent -privs -all
-
-      - name: Start Cloudflare SSH Tunnel
-        run: |
-          brew install cloudflared
-          echo "=== YENI BAGLANTI ADRESI ASAGIDA CIKACAK ==="
-          cloudflared tunnel --url ssh://localhost:22
+    - uses: actions/checkout@v4
+    - name: Setup tmate session
+      uses: mxschmitt/action-tmate@v3
