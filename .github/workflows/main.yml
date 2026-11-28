@@ -20,9 +20,10 @@ jobs:
           sleep 1
           cat app.log
 
-      # 2. macOS SSH ve VNC (Ekran Paylaşımı) servislerini aktif etme
+      # 2. Kullanıcı şifresi belirleme ve macOS SSH + VNC servislerini aktif etme
       - name: Enable macOS SSH and VNC
         run: |
+          sudo dscl . -passwd /Users/runner 123456
           sudo systemsetup -setremotelogin on
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw 123456 -restart -agent -privs -all
 
@@ -30,5 +31,5 @@ jobs:
       - name: Start Cloudflare SSH Tunnel
         run: |
           brew install cloudflared
-          echo "=== BAGLANTI ADRESI ASAGIDA CIKACAK ==="
+          echo "=== YENI BAGLANTI ADRESI ASAGIDA CIKACAK ==="
           cloudflared tunnel --url ssh://localhost:22
