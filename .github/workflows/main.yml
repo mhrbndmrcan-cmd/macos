@@ -1,9 +1,27 @@
-name: CI
-on: [push]
+name: macOS VNC via Tailscale
+
+on:
+  workflow_dispatch:
+
 jobs:
-  build:
-    runs-on: macos-latest
+  remote-desktop:
+    runs-on: macos-15
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup tmate session
-      uses: mxschmitt/action-tmate@v3
+      - name: Tailscale Bağlantısı Kur
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Yeni Kullanıcı ve VNC Aktifleştir
+        run: |
+          sudo sysadminctl -addUser vncuser -fullName "VNC User" -password "${{ secrets.VNC_PASSWORD }}" -admin
+          echo "${{ secrets.VNC_PASSWORD }}" | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E2FF1C39567390ADCA"}; $_ = <>; chomp; s/^(.{8}).*/$1/; @p = unpack "C*", $_; foreach (@k) { printf "%02X", $_ ^ (shift @p || 0) }; print "\n"' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users vncuser -privs -all -clientopts -setvnclegacy -vnclegacy yes -restart -agent
+
+      - name: Bağlantı Bilgilerini Göster
+        run: |
+          echo "Tailscale IP: $(tailscale ip -4)"
+          echo "Kullanıcı Adı: vncuser"
+
+      - name: Oturumu Açık Tut (60 Dakika)
+        run: sleep 3600
