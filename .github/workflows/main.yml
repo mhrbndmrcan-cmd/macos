@@ -5,7 +5,7 @@ on:
 
 jobs:
   remote-desktop:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - name: Tailscale Bağlantısı Kur
         uses: tailscale/github-action@v3
