@@ -1,29 +1,37 @@
-name: macOS VNC Baglantisi
-on: [workflow_dispatch]
+name: MacOS 15 Sequoia VM
+on:
+  workflow_dispatch:
 
 jobs:
-  macos-vnc:
-    runs-on: macos-latest
+  build:
+    name: MacOS 15 Tailscale VNC
+    runs-on: macos-15 # Intel işlemcili ortam isterseniz 'macos-15-intel' yazın
     steps:
-      - name: ngrok Kurulumu ve Token Tanımlama
-        run: |
-          brew install ngrok
-          ngrok config add-authtoken 38UJJvFiVBOCTRORg901Afo8nY8_PWWB7Z8AkD5L95NW9PuM
+      - name: Tailscale Kur ve Bağlan
+        uses: tailscale/github-action@v2
+        with:
+          oauth-client-id: ""
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          args: --ssh --hostname=github-macos-15
 
-      - name: Ekran Paylaşımını Aktifleştirme
+      - name: VNC ve Uzak Ekranı Aktif Et
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          sudo dscl . -passwd /Users/runner 123456
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent -menu
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -configure -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw 123456
+          sudo pmset -a displaysleep 0 sleep 0 disksleep 0
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -clientopts -setvncpw -vncpw "$VNC_PASSWORD" \
+            -restart -agent -privs -all
+          sudo killall -HUP loginwindow
 
-      - name: Bağlantı Adresini Oluşturma
+      - name: Bağlantı Bilgilerini Göster
         run: |
-          ngrok tcp 5900 --log=stdout > ngrok.log &
-          sleep 5
-          echo "=========================================="
-          echo "VNC ADRESINIZ:"
-          curl -s http://127.0.0 | grep -o 'tcp://[^"]*'
-          echo "Kullanici Adi: runner"
-          echo "Sifre: 123456"
-          echo "=========================================="
-          sleep 7200
+          echo "Bağlantı adresi: vnc://$(tailscale ip -4)"
+
+      - name: Oturumu Açık Tut
+        run: |
+          while true; do
+            sleep 60
+          done
