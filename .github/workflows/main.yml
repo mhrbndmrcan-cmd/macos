@@ -5,7 +5,7 @@ on:
 jobs:
   build:
     name: MacOS 15 Tailscale VNC
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Tailscale Kur ve Bağlan (macOS)
         env:
