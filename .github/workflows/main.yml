@@ -1,27 +1,37 @@
-name: macOS VNC via Tailscale
-
+name: MacOS 15 Sequoia VM
 on:
   workflow_dispatch:
 
 jobs:
-  remote-desktop:
-    runs-on: macos-latest
+  build:
+    name: MacOS 15 Tailscale VNC
+    runs-on: macos-15 # Intel işlemcili ortam isterseniz 'macos-15-intel' yazın
     steps:
-      - name: Tailscale Bağlantısı Kur
-        uses: tailscale/github-action@v3
+      - name: Tailscale Kur ve Bağlan
+        uses: tailscale/github-action@v2
         with:
-          authkey: ${{ secrets.TS_AUTHKEY }}
+          oauth-client-id: ""
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          args: --ssh --hostname=github-macos-15
 
-      - name: Yeni Kullanıcı ve VNC Aktifleştir
+      - name: VNC ve Uzak Ekranı Aktif Et
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          sudo sysadminctl -addUser vncuser -fullName "VNC User" -password "${{ secrets.VNC_PASSWORD }}" -admin
-          echo "${{ secrets.VNC_PASSWORD }}" | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E2FF1C39567390ADCA"}; $_ = <>; chomp; s/^(.{8}).*/$1/; @p = unpack "C*", $_; foreach (@k) { printf "%02X", $_ ^ (shift @p || 0) }; print "\n"' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users vncuser -privs -all -clientopts -setvnclegacy -vnclegacy yes -restart -agent
+          sudo pmset -a displaysleep 0 sleep 0 disksleep 0
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -clientopts -setvncpw -vncpw "$VNC_PASSWORD" \
+            -restart -agent -privs -all
+          sudo killall -HUP loginwindow
 
       - name: Bağlantı Bilgilerini Göster
         run: |
-          echo "Tailscale IP: $(tailscale ip -4)"
-          echo "Kullanıcı Adı: vncuser"
+          echo "Bağlantı adresi: vnc://$(tailscale ip -4)"
 
-      - name: Oturumu Açık Tut (60 Dakika)
-        run: sleep 3600
+      - name: Oturumu Açık Tut
+        run: |
+          while true; do
+            sleep 60
+          done
