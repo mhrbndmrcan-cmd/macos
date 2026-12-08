@@ -5,7 +5,7 @@ on:
 jobs:
   build:
     name: MacOS 15 Tailscale VNC
-    runs-on: macos-26 # Intel işlemcili ortam isterseniz 'macos-15-intel' yazın
+    runs-on: macos-latest # Intel işlemcili ortam isterseniz 'macos-15-intel' yazın
     steps:
       - name: Tailscale Kur ve Bağlan
         uses: tailscale/github-action@v2
