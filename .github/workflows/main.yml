@@ -5,14 +5,16 @@ on:
 jobs:
   build:
     name: MacOS 15 Tailscale VNC
-    runs-on: macos-latest # Intel işlemcili ortam isterseniz 'macos-15-intel' yazın
+    runs-on: macos-15
     steps:
-      - name: Tailscale Kur ve Bağlan
-        uses: tailscale/github-action@v2
-        with:
-          oauth-client-id: ""
-          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
-          args: --ssh --hostname=github-macos-15
+      - name: Tailscale Kur ve Bağlan (macOS)
+        env:
+          TAILSCALE_AUTHKEY: ${{ secrets.TAILSCALE_AUTHKEY }}
+        run: |
+          brew install tailscale
+          sudo brew services start tailscale
+          sleep 5
+          sudo tailscale up --auth-key="$TAILSCALE_AUTHKEY" --hostname=github-macos-15 --accept-routes
 
       - name: VNC ve Uzak Ekranı Aktif Et
         env:
@@ -28,7 +30,8 @@ jobs:
 
       - name: Bağlantı Bilgilerini Göster
         run: |
-          echo "Bağlantı adresi: vnc://$(tailscale ip -4)"
+          echo "Tailscale IP Adresi: $(tailscale ip -4)"
+          echo "Mac Finder'da Cmd+K yapıp şu adresi girin: vnc://$(tailscale ip -4)"
 
       - name: Oturumu Açık Tut
         run: |
